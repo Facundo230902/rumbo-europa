@@ -257,7 +257,7 @@ function left(){const d=new Date(cfg().deadline+"T00:00:00");const days=Math.max
 function people(){const ids=Object.keys(cfg().members);st.entries.forEach(e=>{if(!ids.includes(e.uid))ids.push(e.uid)});return ids.sort((a,b)=>((cfg().members[a]||{}).order??9)-((cfg().members[b]||{}).order??9))}
 
 async function notify(title,message,tags=[]){const t=cfg().topic;if(!t)return;
-  try{await fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:t,title,message,tags,click:location.href.split("#")[0]})})}catch(e){}}
+  try{await fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:t,title,message,tags,click:location.href.split("#")[0],icon:new URL("icon-192.png",location.href).href})})}catch(e){}}
 async function loadRate(){try{const r=await fetch("https://dolarapi.com/v1/dolares/oficial");const j=await r.json();if(j&&j.venta){st.rate=j.venta;render()}}catch(e){}}
 
 function draw(){
