@@ -25,9 +25,11 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui
 .wrap{max-width:720px;margin:0 auto}
 h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;line-height:1.05;margin:0}
 h2{font-size:24px;margin:28px 0 12px}
-.hero{position:relative;height:min(58vh,460px);background:#0a2a48 url(europa.jpg) center 35%/cover;color:#fff;display:flex;align-items:flex-end}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(4,20,38,.85))}
-.hero .in{position:relative;z-index:1;width:100%;padding-block:24px}
+.hero{position:relative;min-height:min(70vh,560px);background:linear-gradient(var(--sea2),var(--sea));color:#fff;display:flex;align-items:flex-end;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 40%,rgba(4,20,38,.9))}
+.hpic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 72%;z-index:0}
+.hero .in{position:relative;z-index:2;width:100%;padding-block:24px}
+@media(min-width:760px){.hero{min-height:0;flex-direction:row-reverse;justify-content:center;align-items:center;gap:48px;padding:40px max(5vw,16px)}.hero::after{display:none}.hpic{position:static;width:auto;height:440px;max-width:45vw;border-radius:24px;box-shadow:0 12px 30px rgba(0,0,0,.35);object-position:center}.hero .in{width:auto;max-width:560px;padding:0}.hero .in.pad{padding:0}}
 .hero h1{font-size:clamp(36px,10vw,56px)}
 .hero p{margin:6px 0 14px;opacity:.92}
 .count{display:flex;gap:10px}
@@ -72,17 +74,17 @@ textarea{min-height:70px;resize:vertical}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>*{flex:1}
 .muted{color:var(--mute);font-size:14px}
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px))}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px))}
 .dock .wrap{display:flex;gap:10px}
 .dock .go{flex:2}.dock .kiss{flex:1}
-.sheet{position:fixed;inset:0;z-index:10;background:rgba(0,10,20,.5);display:flex;align-items:flex-end}
+.sheet{position:fixed;inset:0;z-index:1100;background:rgba(0,10,20,.5);display:flex;align-items:flex-end}
 .sheet .box{background:var(--bg);width:100%;max-width:720px;margin:0 auto;border-radius:24px 24px 0 0;padding:20px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;max-height:92vh;overflow:auto}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:20;width:max-content;max-width:90vw}
-.heart{position:fixed;pointer-events:none;color:var(--coral);animation:up 1.8s ease-out forwards;z-index:30}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:1200;width:max-content;max-width:90vw}
+.heart{position:fixed;pointer-events:none;color:var(--coral);animation:up 1.8s ease-out forwards;z-index:1250}
 @keyframes up{to{transform:translateY(-55vh) rotate(25deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.heart{display:none}}
 .login{min-height:100svh;display:flex;flex-direction:column}
-.login .hero{height:52svh}
+.login .hero{min-height:56svh}
 .login form{display:grid;gap:12px;padding-block:24px}
 details summary{cursor:pointer;font-weight:800;padding:8px 0}
 .note{background:color-mix(in srgb,var(--sun) 30%,var(--bg));border-radius:14px;padding:12px 16px;margin-top:16px;font-weight:700}
@@ -90,9 +92,14 @@ details summary{cursor:pointer;font-weight:800;padding:8px 0}
 .dock .tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .dock .go{flex:1}
 .dock .kiss{flex:0 0 52px;color:var(--coral);font-size:22px;padding:0}
+button.big{width:100%;margin-top:16px;min-height:56px;font-size:18px}
+.vh .hpic{object-position:50% 30%}
+.stops::before{content:"";position:absolute;left:31px;top:20px;bottom:20px;width:2px;background:repeating-linear-gradient(var(--sea2) 0 6px,transparent 6px 12px);z-index:0}
+.stop{position:relative;z-index:1}
+.stop .cover{grid-column:1/-1;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-bottom:4px;cursor:pointer}
 .vhead{padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:12px;background:linear-gradient(var(--sea2),var(--sea));color:#fff}
 .vhead h1{font-size:40px}.vhead p{margin:6px 0 0;opacity:.9}
-.lmap{height:300px;background:var(--card)}
+.lmap{height:300px;background:var(--card);position:relative;z-index:0}
 .pin{background:var(--coral);color:#fff;border:3px solid #fff;border-radius:50%;display:grid!important;place-items:center;font:800 13px "Nunito Sans",sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .stops{display:grid;gap:12px;margin-top:16px;position:relative}
 .stop{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
@@ -102,10 +109,10 @@ details summary{cursor:pointer;font-weight:800;padding:8px 0}
 .stop .pl{font-size:14px;color:var(--mute)}
 .stop .notes{white-space:pre-wrap;margin-top:8px;font-size:15px;overflow-wrap:anywhere}
 .thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:4px}
-.thumbs img{width:76px;height:76px;object-fit:cover;border-radius:12px;flex:none;cursor:pointer}
-.thumbs button{flex:none;width:76px;height:76px;min-height:0;padding:0;font-size:13px;border-style:dashed}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:12px;flex:none;cursor:pointer}
+.thumbs button{flex:none;width:84px;height:84px;min-height:0;padding:0;font-size:13px;border-style:dashed}
 .stop .edit{margin-top:10px;min-height:40px;padding:8px 14px;font-size:14px}
-.viewer{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.92);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px}
+.viewer{position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.92);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px}
 .viewer img{max-width:100%;max-height:78vh;border-radius:12px}
 .vbar{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(max-width:380px){.people{grid-template-columns:minmax(0,1fr)}}
@@ -116,7 +123,7 @@ details summary{cursor:pointer;font-weight:800;padding:8px 0}
 <div id="setup" class="pad wrap" hidden style="padding-block:40px"><h1>Falta configurar Firebase</h1><p>Abrí <b>index.html</b>, pegá tu configuración en <b>firebaseConfig</b> y volvé a subirlo. Los pasos están en el README.</p></div>
 
 <div id="login" class="login" hidden>
-  <div class="hero"><div class="in pad"><div class="wrap"><h1>Rumbo a Europa</h1><p>Nuestra alcancía para Europa 2027 y la escapada a París.</p></div></div></div>
+  <div class="hero"><img class="hpic" src="europa.jpg" alt=""><div class="in pad"><div class="wrap"><div><h1>Rumbo a Europa</h1><p>Nuestra alcancía para Europa 2027.</p></div></div></div></div>
   <form id="lf" class="pad wrap">
     <label>Mail<input id="lmail" type="email" autocomplete="email" required></label>
     <label>Contraseña<input id="lpass" type="password" autocomplete="current-password" minlength="6" required></label>
@@ -129,10 +136,10 @@ details summary{cursor:pointer;font-weight:800;padding:8px 0}
 
 <div id="app" hidden>
  <div id="tabAhorro">
-  <header class="hero"><div class="in pad"><div class="wrap">
-    <h1>Rumbo a Europa</h1><p>Málaga, Barcelona, crucero y nuestra escapada a París. Del 18 de julio al 7 de agosto de 2027.</p>
+  <header class="hero"><img class="hpic" src="europa.jpg" alt="Nosotros en Europa"><div class="in pad"><div class="wrap"><div>
+    <h1>Rumbo a Europa</h1><p>Lo que juntamos los dos para el viaje. Del 18 de julio al 7 de agosto de 2027.</p>
     <div class="count"><div class="chip"><b id="cMonths">–</b><span>meses</span></div><div class="chip"><b id="cDays">–</b><span>días para viajar</span></div></div>
-  </div></div></header>
+  </div></div></div></header>
 
   <section class="sea pad"><div class="wrap">
     <div class="total"><b id="tot">US$ 0</b><span id="totSub">de US$ 2.000 juntos</span></div>
@@ -145,16 +152,10 @@ details summary{cursor:pointer;font-weight:800;padding:8px 0}
     <div class="people" id="people"></div>
     <div class="joint" id="joint"></div>
 
-    <h2>Lo que más importa: París</h2>
-    <div class="card"><p style="margin-top:0">En tren desde Barcelona, durmiendo en un Airbnb. Día 1: Torre Eiffel y Arco del Triunfo. Día 2: Disneyland. Precios aproximados para los dos.</p>
-      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:15px" id="ptab"></table></div>
-      <p class="muted" id="pnote"></p></div>
+    <button class="go big" id="addInline">Sumar ahorro</button>
 
     <h2>Diario de a bordo</h2>
     <div class="feed" id="feed"><div class="muted">Cargando…</div></div>
-
-    <h2>Nosotros</h2>
-    <div class="gal"><img src="europa.jpg" alt="Caminando por Europa"><img src="selfie.jpg" alt="Selfie de noche"><img src="beso.jpg" alt="Beso en casa"></div>
 
     <h2>La regla del viaje</h2>
     <div class="card rule"><p>Cada aporte va a <b id="bankTxt">la cuenta de ahorro que elijamos</b> y no se toca. Solo se saca si hay una emergencia de verdad, y queda anotado con el motivo, sin culpas.</p>
@@ -174,9 +175,19 @@ details summary{cursor:pointer;font-weight:800;padding:8px 0}
  </div>
 
  <div id="tabViaje" hidden>
-  <header class="vhead pad"><div class="wrap"><h1>Nuestro viaje</h1><p>Del 18 de julio al 7 de agosto de 2027. Tocá una parada para editarla o sumarle fotos.</p></div></header>
+  <header class="hero vh"><img class="hpic" src="selfie.jpg" alt="Nosotros"><div class="in pad"><div class="wrap"><div>
+    <h1>Nuestro viaje</h1><p>Málaga, Barcelona, el crucero y nuestra escapada a París. Tocá una parada para editarla o sumarle fotos.</p>
+  </div></div></div></header>
   <div id="lmap" class="lmap"></div>
-  <main class="pad"><div class="wrap"><div id="stops" class="stops"><div class="muted">Cargando…</div></div></div></main>
+  <main class="pad"><div class="wrap">
+    <div class="gal" style="margin-top:16px"><img src="europa.jpg" alt="Caminando por Europa"><img src="selfie.jpg" alt="Selfie de noche"><img src="beso.jpg" alt="Beso en casa"></div>
+    <h2>Itinerario</h2>
+    <div id="stops" class="stops"><div class="muted">Cargando…</div></div>
+    <details class="card" style="margin-top:20px"><summary>Presupuesto de París</summary>
+      <p>En tren desde Barcelona, durmiendo en un Airbnb. Día 1: Torre Eiffel y Arco del Triunfo. Día 2: Disneyland. Precios aproximados para los dos.</p>
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:15px" id="ptab"></table></div>
+      <p class="muted" id="pnote"></p></details>
+  </div></main>
  </div>
 
   <nav class="dock"><div class="wrap"><button class="tab on" data-tab="Ahorro">Ahorro</button><button class="tab" data-tab="Viaje">Viaje</button><button class="go" id="openAdd">Sumar ahorro</button><button class="kiss" id="kiss" aria-label="Mandar beso">♥</button></div></nav>
@@ -348,6 +359,7 @@ document.querySelectorAll("#whoami [data-n]").forEach(b=>b.onclick=async()=>{con
 // ---- add entry ----
 const sheet=$("#sheet");
 $("#openAdd").onclick=()=>{if(st.tab==="Viaje"){openStop(null);return}if(!cfg().members[uid]){toast("Primero elegí quién sos");$("#whoami").scrollIntoView({behavior:"smooth"});return}sheet.hidden=false;setTimeout(()=>$("#amt").focus(),50)};
+$("#addInline").onclick=()=>$("#openAdd").click();
 $("#cancel").onclick=()=>sheet.hidden=true;
 sheet.addEventListener("click",ev=>{if(ev.target===sheet)sheet.hidden=true});
 document.querySelectorAll("#f [data-k]").forEach(b=>b.onclick=()=>{st.kind=b.dataset.k;document.querySelectorAll("#f [data-k]").forEach(x=>x.classList.toggle("on",x===b));$("#reasonL").hidden=st.kind!=="retiro";$("#send").textContent=st.kind==="retiro"?"Registrar retiro":"Guardar"});
@@ -407,7 +419,7 @@ function renderStops(){
   const box=$("#stops");
   box.innerHTML=st.stops.length?st.stops.map((x,i)=>{const ph=st.photos.filter(p=>p.stopId===x.id);
     const when=x.from&&x.to&&x.from!==x.to?`${fmtD(x.from)} al ${fmtD(x.to)}`:x.from?fmtD(x.from):x.to?`hasta el ${fmtD(x.to)}`:"Fecha a definir";
-    return `<div class="stop"><div class="num">${i+1}</div><div><div class="when">${esc(when)}</div><span class="sn">${esc(x.name||"")}</span>${x.place?`<div class="pl">${esc(x.place)}</div>`:""}${x.notes?`<div class="notes">${esc(x.notes)}</div>`:""}
+    const cv=ph.find(p=>okImg(p.thumb));return `<div class="stop">${cv?`<img class="cover" src="${cv.thumb}" data-ph="${esc(cv.id)}" alt="Foto de la parada">`:""}<div class="num">${i+1}</div><div><div class="when">${esc(when)}</div><span class="sn">${esc(x.name||"")}</span>${x.place?`<div class="pl">${esc(x.place)}</div>`:""}${x.notes?`<div class="notes">${esc(x.notes)}</div>`:""}
     <div class="thumbs">${ph.filter(p=>okImg(p.thumb)).map(p=>`<img src="${p.thumb}" data-ph="${esc(p.id)}" alt="Foto">`).join("")}<button data-addph="${esc(x.id)}">+ Foto</button></div>
     <button class="edit" data-edit="${esc(x.id)}">Editar</button></div></div>`}).join(""):'<div class="muted">No hay paradas todavía. Tocá «+ Parada» para empezar.</div>';
   drawMap();
@@ -461,7 +473,7 @@ $("#stops").addEventListener("click",ev=>{const t=ev.target;
   else if(t.dataset.addph){if(!cfg().members[uid]){toast("Primero elegí quién sos en Ahorro");return}photoStop=t.dataset.addph;$("#photoIn").value="";$("#photoIn").click()}
   else if(t.dataset.ph)openPhoto(t.dataset.ph)});
 $("#photoIn").onchange=async ev=>{const f=ev.target.files[0];if(!f||!photoStop)return;toast("Subiendo foto…");
-  try{let full=await shrink(f,1280,.72);if(full.length>900000)full=await shrink(f,900,.6);const thumb=await shrink(f,240,.6);
+  try{let full=await shrink(f,1280,.72);if(full.length>900000)full=await shrink(f,900,.6);const thumb=await shrink(f,560,.65);
     const ref=doc(collection(db,"photos"));await setDoc(doc(db,"photoFull",ref.id),{data:full});await setDoc(ref,{stopId:photoStop,uid,thumb,ts:Date.now()});
     const s=st.stops.find(x=>x.id===photoStop);toast("¡Foto guardada!");notify(`${me()} subió una foto`,`En «${s?s.name:"el viaje"}»`,["camera"])}catch(e){toast("No se pudo subir la foto")}};
 let viewing=null;
