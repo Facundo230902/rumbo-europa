@@ -40,6 +40,8 @@ h2{font-size:24px;margin:28px 0 12px}
 .fig{position:relative;height:240px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .total b{display:block;font:800 clamp(40px,12vw,64px)/1 Fraunces,serif;white-space:nowrap}
+.total .split b{display:inline;font:800 15px "Nunito Sans",sans-serif;white-space:nowrap}
+.split{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.split span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:6px 12px;font-size:14px;opacity:1}
 .total span{opacity:.92;font-size:15px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
 .people{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px}
@@ -142,7 +144,7 @@ button.big{width:100%;margin-top:16px;min-height:56px;font-size:18px}
   </div></div></div></header>
 
   <section class="sea pad"><div class="wrap">
-    <div class="total"><b id="tot">US$ 0</b><span id="totSub">de US$ 2.000 juntos</span></div>
+    <div class="total"><b id="tot">US$ 0</b><span id="totSub">de US$ 2.000 juntos</span><div id="split" class="split"></div></div>
     <div class="fig" id="fig"><svg id="map" aria-label="Ruta del viaje según lo ahorrado"></svg></div>
   </div></section>
 
@@ -251,9 +253,10 @@ const cfg=()=>Object.assign({goalEach:1000,deadline:"2027-07-18",members:{},bank
 const nick=id=>(cfg().members[id]||{}).nick||"Alguien";
 const col=id=>(cfg().members[id]||{}).color||"#8899aa";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const usd=n=>"US$ "+Math.round(n).toLocaleString("es-AR");
+const usd=n=>"US$ "+(+n||0).toLocaleString("es-AR",{minimumFractionDigits:0,maximumFractionDigits:2});
 const ars=n=>"$ "+Math.round(n).toLocaleString("es-AR");
 const sumBy=id=>st.entries.filter(e=>!id||e.uid===id).reduce((a,e)=>a+(e.kind==="retiro"?-1:1)*(+e.amount||0),0);
+const pesosBy=id=>st.entries.filter(e=>e.ars&&(!id||e.uid===id)).reduce((a,e)=>{const k=e.kind==="retiro"?-1:1;a.ars+=k*e.ars;a.usd+=k*(+e.amount||0);return a},{ars:0,usd:0});
 const rate=()=>st.rate||cfg().rate||1600;
 function left(){const d=new Date(cfg().deadline+"T00:00:00");const days=Math.max(1,Math.ceil((d-new Date())/864e5));return{days,months:Math.max(1,Math.ceil(days/30.44))}}
 function people(){const ids=Object.keys(cfg().members);st.entries.forEach(e=>{if(!ids.includes(e.uid))ids.push(e.uid)});return ids.sort((a,b)=>((cfg().members[a]||{}).order??9)-((cfg().members[b]||{}).order??9))}
@@ -284,6 +287,8 @@ function draw(){
   const route=s.querySelector("#done"),L=route.getTotalLength();route.style.strokeDasharray=`${L*p} ${L}`;
   const pt=route.getPointAtLength(L*p);s.querySelector("#ship").setAttribute("transform",`translate(${pt.x},${pt.y-14})`);
   $("#tot").textContent=usd(tot);
+  const pe=pesosBy(),uUSD=tot-pe.usd;
+  $("#split").innerHTML=pe.ars?`<span>En dólares: <b>${esc(usd(Math.max(0,uUSD)))}</b></span><span>Guardado en pesos: <b>${esc(ars(pe.ars))}</b> (≈ ${esc(usd(pe.usd))})</span>`:"";
   const port=PORTS[Math.min(5,Math.floor(p*5+1e-9))];
   $("#totSub").textContent=tot>=goal?"¡Meta cumplida! París nos espera":`de ${usd(goal)} juntos · ${Math.round(p*100)}% · ${tot>0?port[0]+": "+port[1]:"todavía en el puerto"}`;
 }
@@ -298,7 +303,7 @@ function render(){
   $("#rateTxt").textContent=ars(R)+(st.rate?"":" (aproximado)");
   const ids=people();
   const cards=ids.slice(0,2).map(id=>{const v=sumBy(id),rest=Math.max(0,c.goalEach-v),pc=Math.max(0,Math.min(100,v/c.goalEach*100));
-    return `<div class="card pc"><div class="nm">${esc(nick(id))}${id===uid?" (vos)":""}</div><div class="amt">${usd(v)}</div>
+    return `<div class="card pc"><div class="nm">${esc(nick(id))}${id===uid?" (vos)":""}</div><div class="amt">${usd(v)}</div>${pesosBy(id).ars?`<div class="muted">de eso, ${ars(pesosBy(id).ars)} en pesos</div>`:""}
     <div class="bar"><i style="width:${pc}%;background:${esc(col(id))}"></i></div>
     <div class="need">${rest>0?`<div>Por día <b>${ars(rest/lf.days*R)}</b></div><div>Por mes <b>${usd(rest/lf.months)}</b></div>`:`<b>¡Tu parte está completa!</b>`}<div>${Math.round(pc)}% · faltan ${usd(rest)}</div></div></div>`});
   if(cards.length<2)cards.push(`<div class="card empty">${cards.length?"Esperando a tu compañera de viaje.":"Todavía nadie cargó nada. El primer aporte pone el barco en marcha."}</div>`);
