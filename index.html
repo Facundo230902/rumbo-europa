@@ -196,6 +196,7 @@ button.big{width:100%;margin-top:16px;min-height:56px;font-size:18px}
     <div class="row"><button type="button" class="on" data-k="aporte">Aporte</button><button type="button" data-k="retiro">Retiro de emergencia</button></div>
     <div class="row"><button type="button" class="on" data-c="USD">En dólares</button><button type="button" data-c="ARS">En pesos (blue)</button></div>
     <label><span id="amtL">Monto en dólares</span><input id="amt" type="number" inputmode="decimal" min="1" step="any" placeholder="50" required></label>
+    <label id="blueL" hidden>Dólar blue de hoy (venta)<input id="blueIn" type="number" inputmode="decimal" min="1" step="any" placeholder="1695"></label>
     <div class="muted" id="amtArs"></div>
     <label id="reasonL" hidden>¿Para qué fue la emergencia?<input id="reason" maxlength="120"></label>
     <label>Mensajito para tu amor (opcional)<textarea id="msg" maxlength="200" placeholder="Un café menos, una noche más en Roma"></textarea></label>
@@ -265,7 +266,7 @@ async function notify(title,message,tags=[],to="otro"){if(!cfg().topic)return;
   for(const id of ids){const t=topicOf(id);if(!t)continue;
     try{await fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:t,title,message,tags,click:location.href.split("#")[0],icon:new URL("icon-192.png",location.href).href})})}catch(e){}}}
 async function loadRate(){try{const r=await fetch("https://dolarapi.com/v1/dolares/oficial");const j=await r.json();if(j&&j.venta){st.rate=j.venta;render()}}catch(e){}}
-async function loadBlue(){try{const r=await fetch("https://dolarapi.com/v1/dolares/blue");const j=await r.json();if(j&&j.venta){st.blue=j.venta;st.blueAt=j.fechaActualizacion||"";amtHint()}}catch(e){}}
+async function loadBlue(){for(const u of ["https://dolarapi.com/v1/dolares/blue","https://dolarapi.com/v1/ambito/dolares/blue"]){try{const r=await fetch(u);const j=await r.json();if(j&&j.venta){st.blue=j.venta;if(!st.blueManual)$("#blueIn").value=j.venta;amtHint();return}}catch(e){}}amtHint()}
 
 function draw(){
   const s=$("#map"),box=$("#fig");const W=box.clientWidth,H=box.clientHeight;if(!W)return;
@@ -373,9 +374,11 @@ sheet.addEventListener("click",ev=>{if(ev.target===sheet)sheet.hidden=true});
 document.querySelectorAll("#f [data-k]").forEach(b=>b.onclick=()=>{st.kind=b.dataset.k;document.querySelectorAll("#f [data-k]").forEach(x=>x.classList.toggle("on",x===b));$("#reasonL").hidden=st.kind!=="retiro";$("#send").textContent=st.kind==="retiro"?"Registrar retiro":"Guardar"});
 st.cur="USD";
 function amtHint(){const a=parseFloat($("#amt").value),h=$("#amtArs");
-  if(st.cur==="ARS"){h.textContent=!st.blue?"Buscando la cotización del dólar blue…":a>0?`= US$ ${(a/st.blue).toFixed(2).replace(".",",")} al dólar blue de hoy (${ars(st.blue)})`:`Dólar blue de hoy: ${ars(st.blue)}`}
+  $("#blueL").hidden=st.cur!=="ARS";
+  if(st.cur==="ARS"){h.innerHTML="";const t=document.createElement("span");t.textContent=!st.blue?"Buscando la cotización del dólar blue… Si no aparece, escribila arriba.":a>0?`= US$ ${(a/st.blue).toFixed(2).replace(".",",")} al dólar blue de hoy (${ars(st.blue)})`:`Dólar blue de hoy: ${ars(st.blue)}`;h.appendChild(t);const l=document.createElement("a");l.href="https://dolarhoy.com/cotizaciondolarblue";l.target="_blank";l.rel="noopener";l.textContent=" · Ver en DolarHoy";l.style.color="var(--sea2)";h.appendChild(l)}
   else h.textContent=a>0?`≈ ${ars(a*rate())} al dólar oficial`:""}
 $("#amt").oninput=amtHint;
+$("#blueIn").oninput=()=>{const v=parseFloat($("#blueIn").value);if(v>0){st.blue=v;st.blueManual=true}amtHint()};
 document.querySelectorAll("#f [data-c]").forEach(b=>b.onclick=()=>{st.cur=b.dataset.c;document.querySelectorAll("#f [data-c]").forEach(x=>x.classList.toggle("on",x===b));
   $("#amtL").textContent=st.cur==="ARS"?"Monto en pesos":"Monto en dólares";$("#amt").placeholder=st.cur==="ARS"?"50000":"50";if(st.cur==="ARS"&&!st.blue)loadBlue();amtHint()});
 $("#f").addEventListener("submit",async ev=>{ev.preventDefault();
