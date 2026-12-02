@@ -194,7 +194,8 @@ button.big{width:100%;margin-top:16px;min-height:56px;font-size:18px}
 
   <div class="sheet" id="sheet" hidden><form class="box" id="f">
     <div class="row"><button type="button" class="on" data-k="aporte">Aporte</button><button type="button" data-k="retiro">Retiro de emergencia</button></div>
-    <label>Monto en dólares<input id="amt" type="number" inputmode="decimal" min="1" step="any" placeholder="50" required></label>
+    <div class="row"><button type="button" class="on" data-c="USD">En dólares</button><button type="button" data-c="ARS">En pesos (blue)</button></div>
+    <label><span id="amtL">Monto en dólares</span><input id="amt" type="number" inputmode="decimal" min="1" step="any" placeholder="50" required></label>
     <div class="muted" id="amtArs"></div>
     <label id="reasonL" hidden>¿Para qué fue la emergencia?<input id="reason" maxlength="120"></label>
     <label>Mensajito para tu amor (opcional)<textarea id="msg" maxlength="200" placeholder="Un café menos, una noche más en Roma"></textarea></label>
@@ -264,6 +265,7 @@ async function notify(title,message,tags=[],to="otro"){if(!cfg().topic)return;
   for(const id of ids){const t=topicOf(id);if(!t)continue;
     try{await fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:t,title,message,tags,click:location.href.split("#")[0],icon:new URL("icon-192.png",location.href).href})})}catch(e){}}}
 async function loadRate(){try{const r=await fetch("https://dolarapi.com/v1/dolares/oficial");const j=await r.json();if(j&&j.venta){st.rate=j.venta;render()}}catch(e){}}
+async function loadBlue(){try{const r=await fetch("https://dolarapi.com/v1/dolares/blue");const j=await r.json();if(j&&j.venta){st.blue=j.venta;st.blueAt=j.fechaActualizacion||"";amtHint()}}catch(e){}}
 
 function draw(){
   const s=$("#map"),box=$("#fig");const W=box.clientWidth,H=box.clientHeight;if(!W)return;
@@ -304,7 +306,7 @@ function render(){
   $("#joint").innerHTML=tr>0?`Entre los dos les falta <b>${usd(tr)}</b>: <b>${ars(tr/lf.days*R)}</b> por día o <b>${usd(tr/lf.months)}</b> por mes.`:"<b>¡Llegaron a la meta!</b>";
   const list=[...st.entries].sort((a,b)=>b.ts-a.ts);
   $("#feed").innerHTML=!st.loaded?'<div class="muted">Cargando…</div>':list.length?list.map(e=>`<div class="e"><div class="dot" style="background:${esc(col(e.uid))}">${esc(nick(e.uid)[0])}</div>
-    <div><b>${esc(nick(e.uid))}</b> <small>${esc(new Date(e.ts).toLocaleDateString("es-AR",{day:"numeric",month:"short"}))}${e.kind==="retiro"?" · emergencia: "+esc(e.reason||""):""}</small>${e.note?`<div class="m">“${esc(e.note)}”</div>`:""}</div>
+    <div><b>${esc(nick(e.uid))}</b> <small>${esc(new Date(e.ts).toLocaleDateString("es-AR",{day:"numeric",month:"short"}))}${e.kind==="retiro"?" · emergencia: "+esc(e.reason||""):""}</small>${e.ars?`<small> · ${esc(ars(e.ars))} al blue ${esc(ars(e.rate))}</small>`:""}${e.note?`<div class="m">“${esc(e.note)}”</div>`:""}</div>
     <div><div class="v ${e.kind==="retiro"?"neg":""}">${e.kind==="retiro"?"−":"+"}${usd(e.amount)}</div>${e.uid===uid?`<button class="del" data-del="${esc(e.id)}">borrar</button>`:""}</div></div>`).join(""):'<div class="muted">El diario está vacío. Cada aporte aparece acá con su mensajito.</div>';
   $("#whoami").hidden=!(st.loaded&&uid&&!c.members[uid]);
   paris();draw();
@@ -331,7 +333,7 @@ $("#lgoogle").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthPro
 
 onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];
   if(!u){show("login");return}
-  uid=u.uid;show("app");loadRate();
+  uid=u.uid;show("app");loadRate();loadBlue();
   let firstCfg=true,firstE=true;
   unsubs.push(onSnapshot(doc(db,"config","main"),s=>{st.cfg=s.exists()?s.data():{};$("#sBank").value=st.cfg.bank||"";$("#sTopic").value=st.cfg.topic||"";render();if(firstCfg){firstCfg=false;monthly()}},e=>toast("Sin permiso: revisá las reglas de Firestore (README)")));
   unsubs.push(onSnapshot(collection(db,"entries"),snap=>{
@@ -369,16 +371,24 @@ $("#addInline").onclick=()=>$("#openAdd").click();
 $("#cancel").onclick=()=>sheet.hidden=true;
 sheet.addEventListener("click",ev=>{if(ev.target===sheet)sheet.hidden=true});
 document.querySelectorAll("#f [data-k]").forEach(b=>b.onclick=()=>{st.kind=b.dataset.k;document.querySelectorAll("#f [data-k]").forEach(x=>x.classList.toggle("on",x===b));$("#reasonL").hidden=st.kind!=="retiro";$("#send").textContent=st.kind==="retiro"?"Registrar retiro":"Guardar"});
-$("#amt").oninput=()=>{const a=parseFloat($("#amt").value);$("#amtArs").textContent=a>0?`≈ ${ars(a*rate())} al dólar oficial`:""};
+st.cur="USD";
+function amtHint(){const a=parseFloat($("#amt").value),h=$("#amtArs");
+  if(st.cur==="ARS"){h.textContent=!st.blue?"Buscando la cotización del dólar blue…":a>0?`= US$ ${(a/st.blue).toFixed(2).replace(".",",")} al dólar blue de hoy (${ars(st.blue)})`:`Dólar blue de hoy: ${ars(st.blue)}`}
+  else h.textContent=a>0?`≈ ${ars(a*rate())} al dólar oficial`:""}
+$("#amt").oninput=amtHint;
+document.querySelectorAll("#f [data-c]").forEach(b=>b.onclick=()=>{st.cur=b.dataset.c;document.querySelectorAll("#f [data-c]").forEach(x=>x.classList.toggle("on",x===b));
+  $("#amtL").textContent=st.cur==="ARS"?"Monto en pesos":"Monto en dólares";$("#amt").placeholder=st.cur==="ARS"?"50000":"50";if(st.cur==="ARS"&&!st.blue)loadBlue();amtHint()});
 $("#f").addEventListener("submit",async ev=>{ev.preventDefault();
   const a=parseFloat($("#amt").value);if(!(a>0)){$("#fstate").textContent="Poné un monto mayor a cero.";return}
   if(st.kind==="retiro"&&!$("#reason").value.trim()){$("#fstate").textContent="Contá brevemente para qué fue.";return}
-  const goal=cfg().goalEach*2,before=sumBy(),amount=Math.round(a*100)/100,kind=st.kind,note=$("#msg").value.trim().slice(0,200),reason=kind==="retiro"?$("#reason").value.trim().slice(0,120):"";
+  if(st.cur==="ARS"&&!st.blue){$("#fstate").textContent="Todavía no tengo la cotización del blue. Probá en unos segundos.";loadBlue();return}
+  const isArs=st.cur==="ARS",pesos=isArs?Math.round(a):0,blue=isArs?st.blue:0;
+  const goal=cfg().goalEach*2,before=sumBy(),amount=isArs?Math.round(a/blue*100)/100:Math.round(a*100)/100,kind=st.kind,note=$("#msg").value.trim().slice(0,200),reason=kind==="retiro"?$("#reason").value.trim().slice(0,120):"";
   $("#send").disabled=true;$("#fstate").textContent="Guardando…";
-  try{await addDoc(collection(db,"entries"),{uid,amount,kind,note,reason,ts:Date.now()});
+  try{await addDoc(collection(db,"entries"),Object.assign({uid,amount,kind,note,reason,ts:Date.now()},isArs?{ars:pesos,rate:blue}:{}));
     sheet.hidden=true;$("#amt").value="";$("#msg").value="";$("#reason").value="";$("#fstate").textContent="";$("#amtArs").textContent="";
     const after=before+(kind==="retiro"?-amount:amount);
-    if(kind==="aporte"){hearts();toast("¡Un paso más cerca de Europa!");notify(`${me()} sumó ${usd(amount)}`,note?`“${note}”`:`Ya llevamos ${usd(after)} de ${usd(goal)}.`,["heart"])}
+    if(kind==="aporte"){hearts();toast("¡Un paso más cerca de Europa!");notify(`${me()} sumó ${usd(amount)}`,(isArs?`(${ars(pesos)} al blue) `:"")+(note?`“${note}”`:`Ya llevamos ${usd(after)} de ${usd(goal)}.`),["heart"])}
     else{toast("Retiro anotado. Ya lo vamos a recuperar.");notify(`${me()} usó ${usd(amount)} del ahorro`,`Emergencia: ${reason}`,["warning"])}
     const pi=x=>Math.min(5,Math.floor(Math.max(0,x)/goal*5+1e-9));
     if(after>=goal&&before<goal)notify("¡Meta cumplida!","Juntamos todo: París, Disney y compras. ¡Nos vamos!",["tada","ship"],"ambos");
