@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rumbo a Europa</title>
+<meta name="theme-color" content="#0a63b0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rumbo a Europa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#06182b);--ink:light-dark(#0d2236,#eaf3fb);--mute:light-dark(#5a6b7c,#9fb3c6);--sea:light-dark(#0a63b0,#0b3d6e);--sea2:light-dark(#2f8fd8,#13558f);--coral:#ff5f57;--coral2:light-dark(#e2473f,#ff7a73);--sun:#ffc93c;--card:light-dark(#f2f8fd,#0c2540);--line:light-dark(#d5e3f0,#1f3b58)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto}
+h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h2{font-size:24px;margin:28px 0 12px}
+.hero{position:relative;height:min(58vh,460px);background:#0a2a48 url(img/europa.jpg) center 35%/cover;color:#fff;display:flex;align-items:flex-end}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(4,20,38,.85))}
+.hero .in{position:relative;z-index:1;width:100%;padding-block:24px}
+.hero h1{font-size:clamp(36px,10vw,56px)}
+.hero p{margin:6px 0 14px;opacity:.92}
+.count{display:flex;gap:10px}
+.chip{background:rgba(255,255,255,.16);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:6px 14px}
+.chip b{display:block;font:800 24px/1.1 Fraunces,serif;white-space:nowrap}
+.chip span{font-size:13px}
+.sea{background:linear-gradient(var(--sea2),var(--sea));color:#fff;padding-block:20px}
+.fig{position:relative;height:240px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.total b{display:block;font:800 clamp(40px,12vw,64px)/1 Fraunces,serif;white-space:nowrap}
+.total span{opacity:.92;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.people{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px}
+.pc .nm{font:800 20px Fraunces,serif}
+.pc .amt{font:800 26px Fraunces,serif;white-space:nowrap}
+.bar{height:10px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;border-radius:8px;transition:width .6s}
+.need{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.need b{color:var(--ink);font-size:16px;white-space:nowrap}
+.joint{margin-top:12px;font-size:15px}
+.joint b{white-space:nowrap}
+.empty{border-style:dashed;color:var(--mute);font-size:14px}
+.feed{display:grid;gap:10px}
+.e{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800}
+.e .m{font-family:Fraunces,serif;font-size:17px;font-style:italic;margin-top:2px;overflow-wrap:anywhere}
+.e small{color:var(--mute)}
+.e .v{font:800 18px Fraunces,serif;white-space:nowrap;text-align:right}
+.e .v.neg{color:var(--coral2)}
+.e .del{min-height:auto;padding:2px 6px;font-size:13px;border:0;color:var(--mute);background:none}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.gal img{height:260px;border-radius:18px;scroll-snap-align:start;flex:none;object-fit:cover}
+.rule{border-left:6px solid var(--sea2)}
+.rule p{margin:6px 0}
+button{font:800 16px "Nunito Sans",sans-serif;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:12px 16px;min-height:48px;cursor:pointer}
+button.go{background:var(--coral2);border-color:var(--coral2);color:#fff}
+button.on{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--bg))}
+button:disabled{opacity:.5}
+label{font-weight:700;font-size:14px;display:grid;gap:6px}
+input,textarea{font:16px "Nunito Sans",sans-serif;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1}
+.muted{color:var(--mute);font-size:14px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px))}
+.dock .wrap{display:flex;gap:10px}
+.dock .go{flex:2}.dock .kiss{flex:1}
+.sheet{position:fixed;inset:0;z-index:10;background:rgba(0,10,20,.5);display:flex;align-items:flex-end}
+.sheet .box{background:var(--bg);width:100%;max-width:720px;margin:0 auto;border-radius:24px 24px 0 0;padding:20px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;max-height:92vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:20;width:max-content;max-width:90vw}
+.heart{position:fixed;pointer-events:none;color:var(--coral);animation:up 1.8s ease-out forwards;z-index:30}
+@keyframes up{to{transform:translateY(-55vh) rotate(25deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.heart{display:none}}
+.login{min-height:100svh;display:flex;flex-direction:column}
+.login .hero{height:52svh}
+.login form{display:grid;gap:12px;padding-block:24px}
+details summary{cursor:pointer;font-weight:800;padding:8px 0}
+.note{background:color-mix(in srgb,var(--sun) 30%,var(--bg));border-radius:14px;padding:12px 16px;margin-top:16px;font-weight:700}
+.dock .tab{flex:0 0 auto;padding:12px 14px}
+.dock .tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dock .go{flex:1}
+.dock .kiss{flex:0 0 52px;color:var(--coral);font-size:22px;padding:0}
+.vhead{padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:12px;background:linear-gradient(var(--sea2),var(--sea));color:#fff}
+.vhead h1{font-size:40px}.vhead p{margin:6px 0 0;opacity:.9}
+.lmap{height:300px;background:var(--card)}
+.pin{background:var(--coral);color:#fff;border:3px solid #fff;border-radius:50%;display:grid!important;place-items:center;font:800 13px "Nunito Sans",sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.stops{display:grid;gap:12px;margin-top:16px;position:relative}
+.stop{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.stop .num{width:36px;height:36px;border-radius:50%;background:var(--sea2);color:#fff;display:grid;place-items:center;font-weight:800}
+.stop .when{font-size:13px;color:var(--mute);font-weight:700}
+.stop .sn{font:800 20px Fraunces,serif;display:block;line-height:1.15}
+.stop .pl{font-size:14px;color:var(--mute)}
+.stop .notes{white-space:pre-wrap;margin-top:8px;font-size:15px;overflow-wrap:anywhere}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:4px}
+.thumbs img{width:76px;height:76px;object-fit:cover;border-radius:12px;flex:none;cursor:pointer}
+.thumbs button{flex:none;width:76px;height:76px;min-height:0;padding:0;font-size:13px;border-style:dashed}
+.stop .edit{margin-top:10px;min-height:40px;padding:8px 14px;font-size:14px}
+.viewer{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.92);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px}
+.viewer img{max-width:100%;max-height:78vh;border-radius:12px}
+.vbar{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(max-width:380px){.people{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<div id="setup" class="pad wrap" hidden style="padding-block:40px"><h1>Falta configurar Firebase</h1><p>Abrí <b>index.html</b>, pegá tu configuración en <b>firebaseConfig</b> y volvé a subirlo. Los pasos están en el README.</p></div>
+
+<div id="login" class="login" hidden>
+  <div class="hero"><div class="in pad"><div class="wrap"><h1>Rumbo a Europa</h1><p>Nuestra alcancía para Europa 2027 y la escapada a París.</p></div></div></div>
+  <form id="lf" class="pad wrap">
+    <label>Mail<input id="lmail" type="email" autocomplete="email" required></label>
+    <label>Contraseña<input id="lpass" type="password" autocomplete="current-password" minlength="6" required></label>
+    <button class="go" id="lgo">Entrar</button>
+    <button type="button" id="lnew">Es mi primera vez: crear cuenta</button>
+    <button type="button" id="lgoogle">Entrar con Google</button>
+    <div class="muted" id="lmsg"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+ <div id="tabAhorro">
+  <header class="hero"><div class="in pad"><div class="wrap">
+    <h1>Rumbo a Europa</h1><p>Málaga, Barcelona, crucero y nuestra escapada a París. Del 18 de julio al 7 de agosto de 2027.</p>
+    <div class="count"><div class="chip"><b id="cMonths">–</b><span>meses</span></div><div class="chip"><b id="cDays">–</b><span>días para viajar</span></div></div>
+  </div></div></header>
+
+  <section class="sea pad"><div class="wrap">
+    <div class="total"><b id="tot">US$ 0</b><span id="totSub">de US$ 2.000 juntos</span></div>
+    <div class="fig" id="fig"><svg id="map" aria-label="Ruta del viaje según lo ahorrado"></svg></div>
+  </div></section>
+
+  <main class="pad"><div class="wrap">
+    <div id="news" class="note" hidden></div>
+    <div id="whoami" class="card" hidden style="margin-top:16px"><b>¿Quién sos?</b><div class="muted">Lo elegís una sola vez.</div><div class="row" style="margin-top:10px"><button data-n="Facu">Facu</button><button data-n="Guada">Guada</button></div></div>
+    <div class="people" id="people"></div>
+    <div class="joint" id="joint"></div>
+
+    <h2>Lo que más importa: París</h2>
+    <div class="card"><p style="margin-top:0">En tren desde Barcelona, durmiendo en un Airbnb. Día 1: Torre Eiffel y Arco del Triunfo. Día 2: Disneyland. Precios aproximados para los dos.</p>
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:15px" id="ptab"></table></div>
+      <p class="muted" id="pnote"></p></div>
+
+    <h2>Diario de a bordo</h2>
+    <div class="feed" id="feed"><div class="muted">Cargando…</div></div>
+
+    <h2>Nosotros</h2>
+    <div class="gal"><img src="img/europa.jpg" alt="Caminando por Europa"><img src="img/selfie.jpg" alt="Selfie de noche"><img src="img/beso.jpg" alt="Beso en casa"></div>
+
+    <h2>La regla del viaje</h2>
+    <div class="card rule"><p>Cada aporte va a <b id="bankTxt">la cuenta de ahorro que elijamos</b> y no se toca. Solo se saca si hay una emergencia de verdad, y queda anotado con el motivo, sin culpas.</p>
+      <p class="muted">Meta: US$ <span id="gEach">1.000</span> cada uno antes del 18 de julio de 2027. Lo de pesos por día usa el dólar oficial: <b id="rateTxt">–</b>.</p></div>
+
+    <details class="card" style="margin-top:16px"><summary>Ajustes</summary>
+      <div style="display:grid;gap:12px;margin-top:8px">
+        <label>Banco y cuenta del ahorro<input id="sBank" maxlength="80" placeholder="Caja de ahorro en dólares, Banco ..."></label>
+        <label>Canal de notificaciones (ntfy)<input id="sTopic" maxlength="64" placeholder="rumbo-europa-xxxxxxxx"></label>
+        <div class="muted">Los dos instalan la app <b>ntfy</b> y se suscriben a este mismo canal. Usen un nombre largo y raro: quien lo sepa puede leer los avisos.</div>
+        <button id="sSave">Guardar ajustes</button>
+        <button id="sTest">Probar notificación</button>
+        <button id="sOut">Cerrar sesión</button>
+      </div>
+    </details>
+  </div></main>
+ </div>
+
+ <div id="tabViaje" hidden>
+  <header class="vhead pad"><div class="wrap"><h1>Nuestro viaje</h1><p>Del 18 de julio al 7 de agosto de 2027. Tocá una parada para editarla o sumarle fotos.</p></div></header>
+  <div id="lmap" class="lmap"></div>
+  <main class="pad"><div class="wrap"><div id="stops" class="stops"><div class="muted">Cargando…</div></div></div></main>
+ </div>
+
+  <nav class="dock"><div class="wrap"><button class="tab on" data-tab="Ahorro">Ahorro</button><button class="tab" data-tab="Viaje">Viaje</button><button class="go" id="openAdd">Sumar ahorro</button><button class="kiss" id="kiss" aria-label="Mandar beso">♥</button></div></nav>
+
+  <div class="sheet" id="sheet" hidden><form class="box" id="f">
+    <div class="row"><button type="button" class="on" data-k="aporte">Aporte</button><button type="button" data-k="retiro">Retiro de emergencia</button></div>
+    <label>Monto en dólares<input id="amt" type="number" inputmode="decimal" min="1" step="any" placeholder="50" required></label>
+    <div class="muted" id="amtArs"></div>
+    <label id="reasonL" hidden>¿Para qué fue la emergencia?<input id="reason" maxlength="120"></label>
+    <label>Mensajito para tu amor (opcional)<textarea id="msg" maxlength="200" placeholder="Un café menos, una noche más en Roma"></textarea></label>
+    <button class="go" id="send">Guardar</button>
+    <button type="button" id="cancel">Cancelar</button>
+    <div class="muted" id="fstate"></div>
+  </form></div>
+
+  <div class="sheet" id="stopSheet" hidden><form class="box" id="sf">
+    <h2 style="margin:0" id="sfTitle">Parada</h2>
+    <label>Nombre<input id="sfName" maxlength="60" required placeholder="Paella en la Barceloneta"></label>
+    <label>Ciudad o lugar (para el mapa)<input id="sfPlace" maxlength="80" placeholder="Barcelona"></label>
+    <div class="row"><label>Desde<input id="sfFrom" type="date"></label><label>Hasta<input id="sfTo" type="date"></label></div>
+    <label>Notas<textarea id="sfNotes" maxlength="1500" placeholder="Qué hacer, reservas, horarios, direcciones…"></textarea></label>
+    <div class="row" id="sfMove"><button type="button" id="sfUp">Mover antes</button><button type="button" id="sfDown">Mover después</button></div>
+    <button class="go">Guardar</button>
+    <button type="button" id="sfDel">Borrar parada</button>
+    <button type="button" id="sfCancel">Cancelar</button>
+    <div class="muted" id="sfState"></div>
+  </form></div>
+  <div class="viewer" id="viewer" hidden><img id="vImg" alt="Foto del viaje"><div class="vbar"><button id="vDel">Borrar foto</button><button id="vClose">Cerrar</button></div></div>
+  <input type="file" id="photoIn" accept="image/*" hidden>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script type="module">
+// ======= PEGÁ ACÁ LA CONFIGURACIÓN DE TU PROYECTO DE FIREBASE (README, paso 1) =======
+const firebaseConfig = {
+  apiKey: "PEGAR_ACA",
+  authDomain: "PEGAR_ACA",
+  projectId: "PEGAR_ACA",
+  storageBucket: "PEGAR_ACA",
+  messagingSenderId: "PEGAR_ACA",
+  appId: "PEGAR_ACA"
+};
+// =====================================================================================
+
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,collection,onSnapshot,addDoc,setDoc,deleteDoc,getDoc,updateDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $=s=>document.querySelector(s);
+const show=(id)=>["setup","login","app"].forEach(x=>$("#"+x).hidden=x!==id);
+if(firebaseConfig.apiKey==="PEGAR_ACA"){show("setup");throw new Error("Falta configurar Firebase")}
+const fbApp=initializeApp(firebaseConfig),auth=getAuth(fbApp),db=getFirestore(fbApp);
+
+const PORTS=[["Málaga","Aterrizamos el 18 de julio"],["Barcelona","Paella frente al mar"],["Crucero","Una semana por el Mediterráneo"],["París","La Torre Eiffel de noche, los dos"],["Disney","Un día de magia en Disneyland"],["Compras","Plata extra para ropa y caprichos"]];
+const COLS=["#2f8fd8","#ff5f57"];
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+let st={entries:[],cfg:{},loaded:false,rate:null,kind:"aporte",stops:[],photos:[],stopsLoaded:false,tab:"Ahorro"},uid=null,unsubs=[];
+const cfg=()=>Object.assign({goalEach:1000,deadline:"2027-07-18",members:{},bank:"",topic:""},st.cfg);
+const nick=id=>(cfg().members[id]||{}).nick||"Alguien";
+const col=id=>(cfg().members[id]||{}).color||"#8899aa";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd=n=>"US$ "+Math.round(n).toLocaleString("es-AR");
+const ars=n=>"$ "+Math.round(n).toLocaleString("es-AR");
+const sumBy=id=>st.entries.filter(e=>!id||e.uid===id).reduce((a,e)=>a+(e.kind==="retiro"?-1:1)*(+e.amount||0),0);
+const rate=()=>st.rate||cfg().rate||1600;
+function left(){const d=new Date(cfg().deadline+"T00:00:00");const days=Math.max(1,Math.ceil((d-new Date())/864e5));return{days,months:Math.max(1,Math.ceil(days/30.44))}}
+function people(){const ids=Object.keys(cfg().members);st.entries.forEach(e=>{if(!ids.includes(e.uid))ids.push(e.uid)});return ids.sort((a,b)=>((cfg().members[a]||{}).order??9)-((cfg().members[b]||{}).order??9))}
+
+async function notify(title,message,tags=[]){const t=cfg().topic;if(!t)return;
+  try{await fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:t,title,message,tags,click:location.href.split("#")[0]})})}catch(e){}}
+async function loadRate(){try{const r=await fetch("https://dolarapi.com/v1/dolares/oficial");const j=await r.json();if(j&&j.venta){st.rate=j.venta;render()}}catch(e){}}
+
+function draw(){
+  const s=$("#map"),box=$("#fig");const W=box.clientWidth,H=box.clientHeight;if(!W)return;
+  const goal=cfg().goalEach*2,tot=Math.max(0,sumBy()),p=Math.min(1,tot/goal);
+  const m=Math.max(28,W*.06),ys=[.6,.35,.66,.4,.7,.45];
+  const pts=PORTS.map((_,i)=>[m+i*(W-2*m)/5,H*ys[i]]);
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],cx=(a[0]+b[0])/2;d+=` C${cx},${a[1]} ${cx},${b[1]} ${b[0]},${b[1]}`}
+  let w="",sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  for(let i=0;i<22;i++){const x=rnd()*W,y=H*.1+rnd()*H*.85,l=16+rnd()*26;w+=`<path d="M${x},${y} q${l/4},-6 ${l/2},0 t${l/2},0" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>`}
+  const small=W<520;
+  s.innerHTML=`${w}<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><path id="done" d="${d}" fill="none" stroke="var(--coral)" stroke-width="6" stroke-linecap="round"/>
+  ${pts.map((q,i)=>{const r=p>=i/5-1e-9,lbl=small&&i%2&&i!==5?"":PORTS[i][0];return `<circle cx="${q[0]}" cy="${q[1]}" r="${r?9:7}" fill="${r?"var(--coral)":"#fff"}" stroke="#fff" stroke-width="3"/><text x="${i===0?q[0]-10:i===5?q[0]+10:q[0]}" y="${q[1]+(i%2?-16:28)}" text-anchor="${i===0?"start":i===5?"end":"middle"}" font-size="13" font-weight="800" fill="#fff" style="paint-order:stroke;stroke:var(--sea);stroke-width:4px">${lbl}</text>`}).join("")}
+  <g id="ship"><path d="M0,10 L-7,-2 A9,9 0 1,1 7,-2 Z" fill="#fff"/><path d="M0,1 c-5,-4 -9,-7 -6,-10 c2,-2 5,-1 6,1 c1,-2 4,-3 6,-1 c3,3 -1,6 -6,10z" transform="translate(0,-3)" fill="var(--coral)"/></g>`;
+  const route=s.querySelector("#done"),L=route.getTotalLength();route.style.strokeDasharray=`${L*p} ${L}`;
+  const pt=route.getPointAtLength(L*p);s.querySelector("#ship").setAttribute("transform",`translate(${pt.x},${pt.y-14})`);
+  $("#tot").textContent=usd(tot);
+  const port=PORTS[Math.min(5,Math.floor(p*5+1e-9))];
+  $("#totSub").textContent=tot>=goal?"¡Meta cumplida! París nos espera":`de ${usd(goal)} juntos · ${Math.round(p*100)}% · ${tot>0?port[0]+": "+port[1]:"todavía en el puerto"}`;
+}
+new ResizeObserver(draw).observe($("#fig"));
+
+function render(){
+  const c=cfg(),lf=left(),R=rate();
+  $("#cMonths").textContent=lf.months;$("#cDays").textContent=lf.days.toLocaleString("es-AR");
+  $("#gEach").textContent=c.goalEach.toLocaleString("es-AR");
+  $("#bankTxt").textContent=c.bank?"la cuenta de ahorro: "+c.bank:"la cuenta de ahorro que elijamos";
+  $("#rateTxt").textContent=ars(R)+(st.rate?"":" (aproximado)");
+  const ids=people();
+  const cards=ids.slice(0,2).map(id=>{const v=sumBy(id),rest=Math.max(0,c.goalEach-v),pc=Math.max(0,Math.min(100,v/c.goalEach*100));
+    return `<div class="card pc"><div class="nm">${esc(nick(id))}${id===uid?" (vos)":""}</div><div class="amt">${usd(v)}</div>
+    <div class="bar"><i style="width:${pc}%;background:${esc(col(id))}"></i></div>
+    <div class="need">${rest>0?`<div>Por día <b>${ars(rest/lf.days*R)}</b></div><div>Por mes <b>${usd(rest/lf.months)}</b></div>`:`<b>¡Tu parte está completa!</b>`}<div>${Math.round(pc)}% · faltan ${usd(rest)}</div></div></div>`});
+  if(cards.length<2)cards.push(`<div class="card empty">${cards.length?"Esperando a tu compañera de viaje.":"Todavía nadie cargó nada. El primer aporte pone el barco en marcha."}</div>`);
+  $("#people").innerHTML=cards.join("");
+  const tr=Math.max(0,c.goalEach*2-sumBy());
+  $("#joint").innerHTML=tr>0?`Entre los dos les falta <b>${usd(tr)}</b>: <b>${ars(tr/lf.days*R)}</b> por día o <b>${usd(tr/lf.months)}</b> por mes.`:"<b>¡Llegaron a la meta!</b>";
+  const list=[...st.entries].sort((a,b)=>b.ts-a.ts);
+  $("#feed").innerHTML=!st.loaded?'<div class="muted">Cargando…</div>':list.length?list.map(e=>`<div class="e"><div class="dot" style="background:${esc(col(e.uid))}">${esc(nick(e.uid)[0])}</div>
+    <div><b>${esc(nick(e.uid))}</b> <small>${esc(new Date(e.ts).toLocaleDateString("es-AR",{day:"numeric",month:"short"}))}${e.kind==="retiro"?" · emergencia: "+esc(e.reason||""):""}</small>${e.note?`<div class="m">“${esc(e.note)}”</div>`:""}</div>
+    <div><div class="v ${e.kind==="retiro"?"neg":""}">${e.kind==="retiro"?"−":"+"}${usd(e.amount)}</div>${e.uid===uid?`<button class="del" data-del="${esc(e.id)}">borrar</button>`:""}</div></div>`).join(""):'<div class="muted">El diario está vacío. Cada aporte aparece acá con su mensajito.</div>';
+  $("#whoami").hidden=!(st.loaded&&uid&&!c.members[uid]);
+  paris();draw();
+}
+
+
+const PARIS=[["Tren Barcelona–París ida y vuelta (TGV, ~7 h)",160,480],["Airbnb, 1 noche",90,180],["Torre Eiffel, cumbre en ascensor",73,73],["Arco del Triunfo",32,32],["Disneyland, 1 parque",104,300],["Comida y metro",120,180]];
+const EUR=1.15;
+function paris(){const lo=PARIS.reduce((a,r)=>a+r[1],0),hi=PARIS.reduce((a,r)=>a+r[2],0),goal=cfg().goalEach*2;
+  $("#ptab").innerHTML=PARIS.map(r=>`<tr><td style="padding:6px 0;border-bottom:1px solid var(--line)">${r[0]}</td><td style="text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)">€ ${r[1]}${r[2]!==r[1]?"–"+r[2]:""}</td></tr>`).join("")+`<tr><td style="padding:8px 0"><b>Total París</b></td><td style="text-align:right;white-space:nowrap"><b>€ ${lo}–${hi}</b></td></tr>`;
+  $("#pnote").textContent=`Unos ${usd(lo*EUR)}–${usd(hi*EUR)}. Con la meta de ${usd(goal)} les quedarían ${usd(goal-hi*EUR)}–${usd(goal-lo*EUR)} para compras. El tren y Disney cambian mucho de precio según la fecha: compren apenas salgan (unos 3 a 6 meses antes).`}
+
+function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,4500)}
+function hearts(){for(let i=0;i<14;i++){const h=document.createElement("span");h.className="heart";h.textContent="♥";h.style.left=(8+Math.random()*84)+"vw";h.style.top=(70+Math.random()*20)+"vh";h.style.animationDelay=(Math.random()*.5)+"s";h.style.fontSize=(16+Math.random()*22)+"px";document.body.appendChild(h);setTimeout(()=>h.remove(),2600)}}
+const me=()=>nick(uid);
+
+// ---- login ----
+let creating=false;
+$("#lnew").onclick=()=>{creating=!creating;$("#lgo").textContent=creating?"Crear cuenta y entrar":"Entrar";$("#lnew").textContent=creating?"Ya tengo cuenta":"Es mi primera vez: crear cuenta"};
+$("#lf").addEventListener("submit",async ev=>{ev.preventDefault();$("#lmsg").textContent="Un segundo…";
+  try{const m=$("#lmail").value.trim(),p=$("#lpass").value;creating?await createUserWithEmailAndPassword(auth,m,p):await signInWithEmailAndPassword(auth,m,p)}
+  catch(e){$("#lmsg").textContent=e.code==="auth/invalid-credential"?"Mail o contraseña incorrectos.":e.code==="auth/email-already-in-use"?"Ese mail ya tiene cuenta: tocá «Ya tengo cuenta».":"No se pudo entrar ("+e.code+")."}});
+$("#lgoogle").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$("#lmsg").textContent="Con Google no se pudo, probá con mail y contraseña."}};
+
+onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];
+  if(!u){show("login");return}
+  uid=u.uid;show("app");loadRate();
+  let firstCfg=true,firstE=true;
+  unsubs.push(onSnapshot(doc(db,"config","main"),s=>{st.cfg=s.exists()?s.data():{};$("#sBank").value=st.cfg.bank||"";$("#sTopic").value=st.cfg.topic||"";render();if(firstCfg){firstCfg=false;monthly()}},e=>toast("Sin permiso: revisá las reglas de Firestore (README)")));
+  unsubs.push(onSnapshot(collection(db,"entries"),snap=>{
+    st.entries=snap.docs.map(x=>Object.assign({id:x.id},x.data()));st.loaded=true;
+    if(!firstE)snap.docChanges().forEach(ch=>{const e=ch.doc.data();if(ch.type==="added"&&e.uid!==uid&&!ch.doc.metadata.hasPendingWrites){toast(`${nick(e.uid)} ${e.kind==="retiro"?"registró un retiro de":"sumó"} ${usd(e.amount)}`);if(e.kind!=="retiro")hearts()}});
+    if(firstE){firstE=false;welcome()}
+    render()},e=>{st.loaded=true;render()}));
+  let firstS=true;
+  unsubs.push(onSnapshot(collection(db,"stops"),snap=>{
+    const before=new Set(st.stops.map(x=>x.id));
+    st.stops=snap.docs.map(x=>Object.assign({id:x.id},x.data())).sort((a,b)=>(a.order||0)-(b.order||0));st.stopsLoaded=true;
+    if(firstS&&!snap.metadata.fromCache){firstS=false;if(!snap.size)seedStops()}
+    renderStops()},()=>{}));
+  unsubs.push(onSnapshot(collection(db,"photos"),snap=>{st.photos=snap.docs.map(x=>Object.assign({id:x.id},x.data())).sort((a,b)=>a.ts-b.ts);renderStops()},()=>{}));
+});
+
+function welcome(){let last=0;try{last=+localStorage.getItem("seen_"+uid)||0}catch(e){}
+  const nw=st.entries.filter(e=>e.uid!==uid&&e.ts>last);
+  if(last&&nw.length){const t=nw.reduce((a,e)=>a+(e.kind==="retiro"?-1:1)*e.amount,0);const b=$("#news");b.textContent=`Mientras no estabas: ${nick(nw[0].uid)} cargó ${nw.length} movimiento${nw.length>1?"s":""} (${t>=0?"+":"−"}${usd(Math.abs(t))}).`;b.hidden=false}
+  try{localStorage.setItem("seen_"+uid,Date.now())}catch(e){}}
+
+async function monthly(){const now=new Date(),key=now.getFullYear()+"-"+(now.getMonth()+1);
+  if(now.getDate()>7||cfg().lastReminder===key||!cfg().topic)return;
+  try{await setDoc(doc(db,"config","main"),{lastReminder:key},{merge:true});const lf=left(),c=cfg();
+    const each=people().slice(0,2).map(id=>`${nick(id)}: ${usd(Math.max(0,c.goalEach-sumBy(id))/lf.months)}`).join(" · ");
+    notify(`Arrancó ${MESES[now.getMonth()]}`,`Este mes toca aportar ${each}. ¡Faltan ${lf.days} días para Europa!`,["calendar"])}catch(e){}}
+
+document.querySelectorAll("#whoami [data-n]").forEach(b=>b.onclick=async()=>{const c=cfg(),order=Object.keys(c.members).length;
+  try{await setDoc(doc(db,"config","main"),{members:{[uid]:{nick:b.dataset.n,color:b.dataset.n==="Guada"?COLS[1]:COLS[0],order:b.dataset.n==="Guada"?1:0}}},{merge:true})}catch(e){toast("No se pudo guardar")}});
+
+// ---- add entry ----
+const sheet=$("#sheet");
+$("#openAdd").onclick=()=>{if(st.tab==="Viaje"){openStop(null);return}if(!cfg().members[uid]){toast("Primero elegí quién sos");$("#whoami").scrollIntoView({behavior:"smooth"});return}sheet.hidden=false;setTimeout(()=>$("#amt").focus(),50)};
+$("#cancel").onclick=()=>sheet.hidden=true;
+sheet.addEventListener("click",ev=>{if(ev.target===sheet)sheet.hidden=true});
+document.querySelectorAll("#f [data-k]").forEach(b=>b.onclick=()=>{st.kind=b.dataset.k;document.querySelectorAll("#f [data-k]").forEach(x=>x.classList.toggle("on",x===b));$("#reasonL").hidden=st.kind!=="retiro";$("#send").textContent=st.kind==="retiro"?"Registrar retiro":"Guardar"});
+$("#amt").oninput=()=>{const a=parseFloat($("#amt").value);$("#amtArs").textContent=a>0?`≈ ${ars(a*rate())} al dólar oficial`:""};
+$("#f").addEventListener("submit",async ev=>{ev.preventDefault();
+  const a=parseFloat($("#amt").value);if(!(a>0)){$("#fstate").textContent="Poné un monto mayor a cero.";return}
+  if(st.kind==="retiro"&&!$("#reason").value.trim()){$("#fstate").textContent="Contá brevemente para qué fue.";return}
+  const goal=cfg().goalEach*2,before=sumBy(),amount=Math.round(a*100)/100,kind=st.kind,note=$("#msg").value.trim().slice(0,200),reason=kind==="retiro"?$("#reason").value.trim().slice(0,120):"";
+  $("#send").disabled=true;$("#fstate").textContent="Guardando…";
+  try{await addDoc(collection(db,"entries"),{uid,amount,kind,note,reason,ts:Date.now()});
+    sheet.hidden=true;$("#amt").value="";$("#msg").value="";$("#reason").value="";$("#fstate").textContent="";$("#amtArs").textContent="";
+    const after=before+(kind==="retiro"?-amount:amount);
+    if(kind==="aporte"){hearts();toast("¡Un paso más cerca de Europa!");notify(`${me()} sumó ${usd(amount)}`,note?`“${note}”`:`Ya llevamos ${usd(after)} de ${usd(goal)}.`,["heart"])}
+    else{toast("Retiro anotado. Ya lo vamos a recuperar.");notify(`${me()} usó ${usd(amount)} del ahorro`,`Emergencia: ${reason}`,["warning"])}
+    const pi=x=>Math.min(5,Math.floor(Math.max(0,x)/goal*5+1e-9));
+    if(after>=goal&&before<goal)notify("¡Meta cumplida!","Juntamos todo: París, Disney y compras. ¡Nos vamos!",["tada","ship"]);
+    else if(pi(after)>pi(before))notify(`Llegamos a ${PORTS[pi(after)][0]}`,`${PORTS[pi(after)][1]}. Vamos ${Math.round(after/goal*100)}% del camino.`,["ship"]);
+  }catch(e){$("#fstate").textContent="No se pudo guardar. ¿Hay internet?"}
+  $("#send").disabled=false});
+
+$("#feed").addEventListener("click",async ev=>{const id=ev.target.dataset&&ev.target.dataset.del;if(!id)return;
+  if(ev.target.dataset.sure!=="1"){ev.target.dataset.sure="1";ev.target.textContent="¿seguro?";return}
+  try{await deleteDoc(doc(db,"entries",id))}catch(e){toast("No se pudo borrar")}});
+
+$("#kiss").onclick=()=>{if(!cfg().members[uid]){toast("Primero elegí quién sos");return}hearts();
+  if(!cfg().topic){toast("Configurá las notificaciones en Ajustes");return}
+  notify(`${me()} te mandó un beso`,"Desde Rumbo a Europa, con amor.",["kiss"]);toast("Beso enviado")};
+
+$("#sSave").onclick=async()=>{const topic=$("#sTopic").value.trim().replace(/[^A-Za-z0-9_-]/g,"");
+  try{await setDoc(doc(db,"config","main"),{bank:$("#sBank").value.trim().slice(0,80),topic},{merge:true});toast("Guardado")}catch(e){toast("No se pudo guardar")}};
+$("#sTest").onclick=()=>{if(!cfg().topic){toast("Primero guardá un canal");return}notify("Prueba","Si ves esto, las notificaciones andan.",["white_check_mark"]);toast("Enviada")};
+$("#sOut").onclick=()=>signOut(auth);
+
+
+// ================== VIAJE: itinerario, mapa y fotos ==================
+const GEO={"malaga":[36.7213,-4.4214],"málaga":[36.7213,-4.4214],"barcelona":[41.3874,2.1686],"marsella":[43.2965,5.3698],"genova":[44.4056,8.9463],"génova":[44.4056,8.9463],"la spezia":[44.1025,9.8241],"civitavecchia":[42.0924,11.7956],"roma":[41.9028,12.4964],"palma":[39.5696,2.6502],"palma de mallorca":[39.5696,2.6502],"paris":[48.8566,2.3522],"parís":[48.8566,2.3522],"torre eiffel":[48.8584,2.2945],"disneyland paris":[48.8722,2.7758],"disneyland parís":[48.8722,2.7758],"disney":[48.8722,2.7758]};
+const SEED=[
+ ["Llegamos a Málaga","Málaga","2027-07-18","","Aterrizamos en España. Primer tapeo y a descansar."],
+ ["Barcelona, antes del crucero","Barcelona","","","Sagrada Familia, Barceloneta, Park Güell."],
+ ["Crucero: Marsella","Marsella","","","Puerto viejo y Notre-Dame de la Garde."],
+ ["Crucero: Génova","Génova","","","Focaccia y el casco antiguo."],
+ ["Crucero: La Spezia","La Spezia","","","Excursión a Cinque Terre."],
+ ["Crucero: Roma","Civitavecchia","","","Coliseo, Fontana di Trevi y un helado en Trastevere."],
+ ["Crucero: Palma","Palma de Mallorca","","","Catedral y playa."],
+ ["Una semana más en Barcelona","Barcelona","","2027-08-06","Compras de ropa y descansar."],
+ ["París: Torre Eiffel y Arco del Triunfo","Torre Eiffel","","","Tren desde Barcelona (~7 h). Airbnb una noche. Torre Eiffel de noche."],
+ ["Disneyland París","Disneyland Paris","","","Un día entero de magia. Comprar entradas con tiempo."],
+ ["Vuelta a Málaga y al aeropuerto","Málaga","2027-08-07","2027-08-07","Volvemos a casa."]
+];
+async function seedStops(){try{const b=writeBatch(db);SEED.forEach((r,i)=>{const g=GEO[r[1].toLowerCase()]||null;b.set(doc(db,"stops","s"+String(i+1).padStart(2,"0")),{name:r[0],place:r[1],from:r[2],to:r[3],notes:r[4],order:(i+1)*10,lat:g?g[0]:null,lng:g?g[1]:null,ts:Date.now()})});await b.commit()}catch(e){}}
+
+const fmtD=d=>d?new Date(d+"T12:00:00").toLocaleDateString("es-AR",{day:"numeric",month:"short"}):"";
+const okImg=u=>typeof u==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u);
+let lmap=null,layer=null;
+function renderStops(){
+  if(!st.stopsLoaded)return;
+  const box=$("#stops");
+  box.innerHTML=st.stops.length?st.stops.map((x,i)=>{const ph=st.photos.filter(p=>p.stopId===x.id);
+    const when=x.from&&x.to&&x.from!==x.to?`${fmtD(x.from)} al ${fmtD(x.to)}`:x.from?fmtD(x.from):x.to?`hasta el ${fmtD(x.to)}`:"Fecha a definir";
+    return `<div class="stop"><div class="num">${i+1}</div><div><div class="when">${esc(when)}</div><span class="sn">${esc(x.name||"")}</span>${x.place?`<div class="pl">${esc(x.place)}</div>`:""}${x.notes?`<div class="notes">${esc(x.notes)}</div>`:""}
+    <div class="thumbs">${ph.filter(p=>okImg(p.thumb)).map(p=>`<img src="${p.thumb}" data-ph="${esc(p.id)}" alt="Foto">`).join("")}<button data-addph="${esc(x.id)}">+ Foto</button></div>
+    <button class="edit" data-edit="${esc(x.id)}">Editar</button></div></div>`}).join(""):'<div class="muted">No hay paradas todavía. Tocá «+ Parada» para empezar.</div>';
+  drawMap();
+}
+function drawMap(){
+  if(st.tab!=="Viaje")return;
+  if(!window.L){$("#lmap").textContent="";return}
+  if(!lmap){lmap=L.map("lmap",{scrollWheelZoom:false,zoomControl:false});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(lmap);layer=L.layerGroup().addTo(lmap)}
+  layer.clearLayers();const pts=[];
+  st.stops.forEach((x,i)=>{if(typeof x.lat!=="number"||typeof x.lng!=="number")return;const ll=[x.lat,x.lng];pts.push(ll);
+    const m=L.marker(ll,{icon:L.divIcon({className:"pin",html:String(i+1),iconSize:[30,30]})}).addTo(layer);const t=document.createElement("b");t.textContent=x.name||"";m.bindPopup(t)});
+  if(pts.length>1)L.polyline(pts,{color:"#ff5f57",weight:3,dashArray:"6 8"}).addTo(layer);
+  setTimeout(()=>{lmap.invalidateSize();if(pts.length)lmap.fitBounds(pts,{padding:[30,30]})},50);
+}
+function setTab(t){st.tab=t;$("#tabAhorro").hidden=t!=="Ahorro";$("#tabViaje").hidden=t!=="Viaje";
+  document.querySelectorAll(".dock .tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+  $("#openAdd").textContent=t==="Viaje"?"+ Parada":"Sumar ahorro";window.scrollTo(0,0);
+  if(t==="Viaje")setTimeout(drawMap,30);else draw();
+  try{localStorage.setItem("tab",t)}catch(e){}}
+document.querySelectorAll(".dock .tab").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+try{const t=localStorage.getItem("tab");if(t==="Viaje")setTab("Viaje")}catch(e){}
+
+let editing=null;
+function openStop(id){editing=id;const x=st.stops.find(s=>s.id===id)||{};
+  $("#sfTitle").textContent=id?"Editar parada":"Nueva parada";$("#sfName").value=x.name||"";$("#sfPlace").value=x.place||"";$("#sfFrom").value=x.from||"";$("#sfTo").value=x.to||"";$("#sfNotes").value=x.notes||"";
+  $("#sfDel").hidden=!id;$("#sfMove").hidden=!id;$("#sfState").textContent="";$("#stopSheet").hidden=false}
+async function geocode(place){const k=place.trim().toLowerCase();if(!k)return null;if(GEO[k])return GEO[k];
+  try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(place));const j=await r.json();if(j&&j[0])return[+j[0].lat,+j[0].lon]}catch(e){}return null}
+$("#sf").addEventListener("submit",async ev=>{ev.preventDefault();const name=$("#sfName").value.trim();if(!name)return;$("#sfState").textContent="Guardando…";
+  const old=st.stops.find(s=>s.id===editing),place=$("#sfPlace").value.trim();
+  let lat=old?old.lat:null,lng=old?old.lng:null;if(!old||old.place!==place){const g=await geocode(place);lat=g?g[0]:null;lng=g?g[1]:null}
+  const data={name,place,from:$("#sfFrom").value,to:$("#sfTo").value,notes:$("#sfNotes").value.slice(0,1500),lat,lng};
+  try{if(editing)await updateDoc(doc(db,"stops",editing),data);
+    else{const order=(st.stops.reduce((a,x)=>Math.max(a,x.order||0),0))+10;await addDoc(collection(db,"stops"),Object.assign(data,{order,ts:Date.now()}));notify(`${me()} sumó «${name}» al viaje`,place||"Nueva parada en el itinerario",["round_pushpin"])}
+    $("#stopSheet").hidden=true;if(place&&lat===null)toast("No encontré ese lugar en el mapa, pero quedó guardado")}catch(e){$("#sfState").textContent="No se pudo guardar"}});
+$("#sfCancel").onclick=()=>$("#stopSheet").hidden=true;
+$("#stopSheet").addEventListener("click",ev=>{if(ev.target.id==="stopSheet")$("#stopSheet").hidden=true});
+$("#sfDel").onclick=async ev=>{if(ev.target.dataset.sure!=="1"){ev.target.dataset.sure="1";ev.target.textContent="Tocá de nuevo para borrar";return}
+  ev.target.dataset.sure="";ev.target.textContent="Borrar parada";
+  try{await deleteDoc(doc(db,"stops",editing));$("#stopSheet").hidden=true}catch(e){toast("No se pudo borrar")}};
+async function move(dir){const i=st.stops.findIndex(s=>s.id===editing),j=i+dir;if(i<0||j<0||j>=st.stops.length)return;
+  const a=st.stops[i],b=st.stops[j];try{const w=writeBatch(db);w.update(doc(db,"stops",a.id),{order:b.order||0});w.update(doc(db,"stops",b.id),{order:a.order||0});await w.commit();toast("Movida")}catch(e){toast("No se pudo mover")}}
+$("#sfUp").onclick=()=>move(-1);$("#sfDown").onclick=()=>move(1);
+
+function shrink(file,max,q){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",q))};
+  im.onerror=()=>{URL.revokeObjectURL(url);rej()};im.src=url})}
+let photoStop=null;
+$("#stops").addEventListener("click",ev=>{const t=ev.target;
+  if(t.dataset.edit)openStop(t.dataset.edit);
+  else if(t.dataset.addph){if(!cfg().members[uid]){toast("Primero elegí quién sos en Ahorro");return}photoStop=t.dataset.addph;$("#photoIn").value="";$("#photoIn").click()}
+  else if(t.dataset.ph)openPhoto(t.dataset.ph)});
+$("#photoIn").onchange=async ev=>{const f=ev.target.files[0];if(!f||!photoStop)return;toast("Subiendo foto…");
+  try{let full=await shrink(f,1280,.72);if(full.length>900000)full=await shrink(f,900,.6);const thumb=await shrink(f,240,.6);
+    const ref=doc(collection(db,"photos"));await setDoc(doc(db,"photoFull",ref.id),{data:full});await setDoc(ref,{stopId:photoStop,uid,thumb,ts:Date.now()});
+    const s=st.stops.find(x=>x.id===photoStop);toast("¡Foto guardada!");notify(`${me()} subió una foto`,`En «${s?s.name:"el viaje"}»`,["camera"])}catch(e){toast("No se pudo subir la foto")}};
+let viewing=null;
+async function openPhoto(id){viewing=id;const p=st.photos.find(x=>x.id===id);$("#vImg").src=p&&okImg(p.thumb)?p.thumb:"";$("#vDel").hidden=!(p&&p.uid===uid);$("#viewer").hidden=false;
+  try{const s=await getDoc(doc(db,"photoFull",id));const d=s.exists()?s.data().data:null;if(viewing===id&&okImg(d))$("#vImg").src=d}catch(e){}}
+$("#vClose").onclick=()=>{$("#viewer").hidden=true;viewing=null};
+$("#vDel").onclick=async ev=>{if(ev.target.dataset.sure!=="1"){ev.target.dataset.sure="1";ev.target.textContent="Tocá de nuevo";return}ev.target.dataset.sure="";ev.target.textContent="Borrar foto";
+  try{await deleteDoc(doc(db,"photos",viewing));await deleteDoc(doc(db,"photoFull",viewing));$("#viewer").hidden=true}catch(e){toast("No se pudo borrar")}};
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
